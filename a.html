@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LIBERAL</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: "Inter", system-ui;
+      color: #111;
+      overflow-x: hidden;
+      background: #f5f5f5;
+    }
+
+    /* PC用 背景 */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: url("hills.png") center/cover no-repeat;
+      filter: blur(4px) brightness(1.05);
+      transform: scale(1.05);
+      z-index: -2;
+      transition: 0.35s ease;
+    }
+
+    /* ============================
+       📱 スマホモード（背景真っ白＋ナビだけ）
+    ============================ */
+    body.phone-mode {
+      background: #ffffff !important;
+      overflow-y: hidden;
+    }
+
+    body.phone-mode::before {
+      content: none !important;
+      display: none !important;
+    }
+
+    body.phone-mode main,
+    body.phone-mode .mobile-menu {
+      display: none !important;
+    }
+
+    body.phone-mode .intro {
+      display: none !important;
+    }
+
+    /* イントロ */
+    .intro {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      animation: introFade 2.8s ease forwards;
+    }
+
+    .intro h1 {
+      font-size: clamp(2.6rem,4vw,3.6rem);
+      letter-spacing: 0.35em;
+      font-weight: 600;
+      opacity: 0;
+      animation: logoFade 1.8s ease forwards;
+    }
+
+    @keyframes logoFade {
+      0% { opacity: 0; }
+      30% { opacity: 1; }
+      70% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes introFade {
+      0% { opacity: 1; }
+      75% { opacity: 1; }
+      100% { opacity: 0; visibility: hidden; }
+    }
+
+    /* =============== ナビバー =============== */
+    .nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      height: 72px;
+      padding: 0 6%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      background: rgba(255,255,255,0.35);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.4);
+      z-index: 1500;
+      transition: background .35s ease, border-bottom .35s ease, backdrop-filter .35s ease;
+    }
+
+    .nav.scrolled {
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(6px);
+    }
+
+    body.phone-mode .nav {
+      background: #ffffff !important;
+      backdrop-filter: none !important;
+      border-bottom: 1px solid #e5e5e5 !important;
+    }
+
+    body.phone-mode .nav.scrolled {
+      background: #ffffff !important;
+      backdrop-filter: none !important;
+    }
+
+    .nav-left {
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+    }
+
+    .nav-center {
+      display:flex;
+      align-items:center;
+    }
+
+    .nav-right {
+      display: flex;
+      gap: 34px;
+      align-items:center;
+    }
+
+    .nav-right a {
+      text-decoration: none;
+      color: #222;
+      opacity: 0.85;
+      letter-spacing: .12em;
+      transition: opacity .2s ease, color .2s ease;
+    }
+
+    .nav-right a:hover {
+      opacity: 1;
+      color: #D7463D;
+    }
+
+    /* PC / Mobile モード切り替え */
+    .mode-switcher {
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-left: 28px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      padding: 4px;
+      cursor: pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .mode-divider {
+      width:1px;
+      height:20px;
+      background:#ccc;
+    }
+
+    .icon-pc,
+    .icon-mobile {
+      display:inline-block;
+      position:relative;
+    }
+
+    .icon-pc {
+      width:22px;
+      height:14px;
+      border-radius:3px;
+      border:2px solid #999;
+    }
+    .icon-pc::after {
+      content:"";
+      position:absolute;
+      bottom:-5px;
+      left:50%;
+      transform:translateX(-50%);
+      width:10px;
+      height:3px;
+      border-radius:2px;
+      background:#999;
+    }
+
+    .icon-mobile {
+      width:14px;
+      height:22px;
+      border-radius:5px;
+      border:2px solid #999;
+    }
+    .icon-mobile::after {
+      content:"";
+      position:absolute;
+      bottom:2px;
+      left:50%;
+      transform:translateX(-50%);
+      width:6px;
+      height:2px;
+      border-radius:2px;
+      background:#999;
+    }
+
+    .mode-btn.active .icon-pc,
+    .mode-btn.active .icon-mobile {
+      border-color:#7c5cff;
+    }
+    .mode-btn.active .icon-pc::after,
+    .mode-btn.active .icon-mobile::after {
+      background:#7c5cff;
+    }
+
+    @media (max-width:768px){
+      .mode-switcher{ display:none; }
+    }
+
+    /* ハンバーガー */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      z-index: 2001;
+    }
+
+    .hamburger span {
+      width: 26px;
+      height: 2px;
+      background: #111;
+      transition: .3s ease;
+    }
+
+    .hamburger.active span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+    .hamburger.active span:nth-child(2) {
+      opacity: 0;
+    }
+    .hamburger.active span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    /* モバイルメニュー */
+    .mobile-menu {
+      position: fixed;
+      top: 72px;
+      right: 0;
+      width: 100%;
+      background: rgba(255,255,255,0.65);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.4);
+
+      display: flex;
+      flex-direction: column;
+      text-align: right;
+      padding: 24px 6%;
+      gap: 18px;
+
+      transform: translateY(-200%);
+      transition: 0.45s ease;
+      z-index: 1500;
+    }
+
+    .mobile-menu.show {
+      transform: translateY(0);
+    }
+
+    .mobile-menu a {
+      font-size: 1.1rem;
+      text-decoration: none;
+      color: #222;
+      letter-spacing: .12em;
+    }
+
+    @media (max-width: 768px) {
+      .nav-right { display: none; }
+      .hamburger { display: flex; }
+    }
+
+    /* セクション本体 */
+    main {
+      padding: 140px 6% 200px;
+    }
+
+    .section {
+      max-width: 1000px;
+      margin: 0 auto 180px;
+
+      display: grid;
+      grid-template-columns: 80px minmax(0,1fr);
+      column-gap: 40px;
+
+      opacity: 0;
+      transform: translateY(40px);
+      transition: 1s ease;
+    }
+
+    .section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .sec-label { display: flex; flex-direction: column; gap: 4px; }
+    .sec-num { font-size: 2.6rem; font-weight: 600; }
+    .sec-heading { font-size: 0.95rem; letter-spacing: .18em; }
+
+    .section--red .sec-num,
+    .section--red .sec-heading { color: #D7463D; }
+
+    .section--blue .sec-num,
+    .section--blue .sec-heading { color: #3A6FD9; }
+
+    .sec-body p {
+      font-size: 1rem;
+      line-height: 1.9;
+    }
+
+    @media (max-width: 768px) {
+      .section {
+        grid-template-columns: 1fr;
+        row-gap: 20px;
+      }
+    }
+
+    /* ============================
+       CONTACT（3ステップフォーム）
+    ============================ */
+
+    .contact-steps {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+
+    .step {
+      position: relative;
+      flex: 1;
+      min-width: 150px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step .circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #fff;
+      background: #d0d0d0;
+      flex-shrink: 0;
+      transition: background .25s ease, transform .25s ease, box-shadow .25s ease;
+    }
+
+    .step .text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .step-title {
+      font-size: .9rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #666;
+    }
+
+    .step-caption {
+      font-size: .8rem;
+      color: #999;
+    }
+
+    .contact-steps::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 18px;
+      height: 2px;
+      background: #e2e2e2;
+      z-index: -1;
+    }
+
+    .contact-steps {
+      position: relative;
+    }
+
+    .step.is-active .circle {
+      background: #3A6FD9;
+      box-shadow: 0 0 0 4px rgba(58,111,217,0.18);
+      transform: translateY(-1px);
+    }
+
+    .step.is-complete .circle {
+      background: #D7463D;
+      box-shadow: 0 0 0 4px rgba(215,70,61,0.16);
+    }
+
+    .step.is-active .step-title {
+      color: #111;
+    }
+
+    .step.is-complete .step-title {
+      color: #D7463D;
+    }
+
+    .contact-box {
+      background: #ffffffee;
+      backdrop-filter: blur(6px);
+      padding: 32px 32px 36px;
+      border-radius: 18px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.08);
+
+      opacity: 0;
+      transform: translateY(40px);
+      transition: 1s ease;
+    }
+
+    .contact-box.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .contact-box h3 {
+      font-size: 1.1rem;
+      margin-bottom: 20px;
+      letter-spacing: .12em;
+    }
+
+    .contact-box p.desc {
+      font-size: 0.9rem;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    .contact-panel {
+      display: none;
+    }
+
+    .contact-panel.is-active {
+      display: block;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px 20px;
+      margin-bottom: 20px;
+    }
+
+    .form-row-full {
+      margin-bottom: 18px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.85rem;
+      color: #444;
+      letter-spacing: .05em;
+    }
+
+    .form-label .required {
+      color: #D7463D;
+      margin-left: 4px;
+      font-size: 0.85em;
+    }
+
+    .input-base,
+    .select-base,
+    .textarea-base {
+      border-radius: 10px;
+      border: 1px solid #e0e0e0;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      outline: none;
+      background: #fdfdfd;
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease, transform .1s ease;
+    }
+
+    .input-base:focus,
+    .select-base:focus,
+    .textarea-base:focus {
+      border-color: #3A6FD9;
+      box-shadow: 0 0 0 3px rgba(58,111,217,0.16);
+      background: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .textarea-base {
+      min-height: 140px;
+      resize: vertical;
+    }
+
+    .select-base {
+      cursor: pointer;
+    }
+
+    .contact-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 10px 22px;
+      font-size: 0.9rem;
+      letter-spacing: .08em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background .2s ease, box-shadow .2s ease, transform .1s ease, color .2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: #D7463D;
+      color: #fff;
+      box-shadow: 0 10px 20px rgba(215,70,61,0.35);
+    }
+
+    .btn-primary:hover {
+      background: #c13d35;
+      box-shadow: 0 12px 26px rgba(215,70,61,0.5);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: #555;
+      border: 1px solid #ddd;
+    }
+
+    .btn-outline:hover {
+      background: #f5f5f5;
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: #666;
+    }
+
+    .btn-ghost:hover {
+      background: #f7f7f7;
+      transform: translateY(-1px);
+    }
+
+    .btn .arrow {
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .small-hint {
+      font-size: 0.78rem;
+      color: #999;
+      margin-top: 4px;
+    }
+
+    .confirm-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+    }
+
+    .confirm-item-title {
+      font-size: 0.8rem;
+      color: #888;
+      letter-spacing: .08em;
+      margin-bottom: 2px;
+    }
+
+    .confirm-item-value {
+      font-size: 0.95rem;
+      color: #222;
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #fafafa;
+      border-radius: 10px;
+      padding: 10px 12px;
+      border: 1px solid #efefef;
+    }
+
+    .thanks-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 0, #ffb3aa 0, #D7463D 45%, #8b2620 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1.4rem;
+      margin-bottom: 14px;
+      box-shadow: 0 18px 35px rgba(215,70,61,0.45);
+    }
+
+    .thanks-title {
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+      letter-spacing: .12em;
+    }
+
+    .thanks-text {
+      font-size: 0.9rem;
+      color: #666;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 768px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .contact-box {
+        padding: 24px 18px 26px;
+      }
+
+      .contact-steps {
+        gap: 12px;
+      }
+
+      .step-caption {
+        display: none;
+      }
+
+      .contact-steps::before {
+        left: 18px;
+        right: 18px;
+      }
+    }
+
+    /* ============================
+       📱 CSSだけで描いた iPhone フレーム
+       （ノッチは外枠いっぱい・画面全体にHP）
+    ============================ */
+
+    .phone-frame {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 360px;
+      height: 720px;
+      transform: translate(-50%, -50%) scale(0.9);
+      z-index: 4000;
+      pointer-events: auto;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      opacity: 1;
+      transition: opacity .35s ease, transform .35s ease;
+    }
+
+    .phone-frame.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.75);
+    }
+
+    .phone-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 48px;
+      padding: 6px;
+      background:
+        linear-gradient(135deg,
+          #f9e8c8 0%,
+          #d9bd8b 25%,
+          #b49154 50%,
+          #f9e8c8 85%,
+          #d1b27c 100%);
+      box-shadow:
+        0 26px 60px rgba(0,0,0,0.45),
+        0 0 0 1px rgba(0,0,0,0.2);
+    }
+
+    .phone-bezel {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 42px;
+      background: #000;
+      padding: 6px;
+      box-shadow:
+        inset 0 0 0 2px rgba(255,255,255,0.14);
+    }
+
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 36px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+   .phone-notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%); /* ← 中央寄せ */
+  width: 60%;                   /* ← 幅はそのまま維持 */
+  height: 26px;
+  background: #000;
+  border-radius: 0 0 24px 24px;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.65);
+  z-index: 2;
+}
+
+
+    /* 画面（iframe）：スマホの一番上までHPが表示される */
+    .phone-screen-inner {
+      position: absolute;
+      inset: 0;            /* 上下左右すべて0 → 全面表示 */
+      background: #fff;
+      z-index: 1;          /* ノッチより下に敷く */
+    }
+
+    .phone-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #fff;
+    }
+
+    .phone-close {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0,0,0,0.65);
+      color: #fff;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 4100;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+    }
+
+    .phone-close:hover {
+      background: rgba(0,0,0,0.82);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 768px) {
+      .phone-frame {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="intro"><h1>LIBERAL</h1></div>
+
+  <header class="nav">
+    <div class="nav-left">LIBERAL</div>
+
+    <div class="nav-center">
+      <nav class="nav-right">
+        <a href="index.html">home</a>
+        <a href="profile.html">profile</a>
+        <a href="#contact">contact</a>
+      </nav>
+
+      <div class="mode-switcher">
+        <button class="mode-btn active" id="modePc" type="button" title="PC表示">
+          <span class="icon-pc"></span>
+        </button>
+        <span class="mode-divider"></span>
+        <button class="mode-btn" id="modeMobile" type="button" title="スマホ表示">
+          <span class="icon-mobile"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="hamburger" id="hamburger">
+      <span></span><span></span><span></span>
+    </div>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">home</a>
+    <a href="profile.html">profile</a>
+    <a href="#contact">contact</a>
+  </div>
+
+  <main id="mainContent">
+
+    <section class="section section--red">
+      <div class="sec-label">
+        <span class="sec-num">01</span>
+        <span class="sec-heading">ABOUT</span>
+      </div>
+      <div class="sec-body"><p>text</p></div>
+    </section>
+
+    <section class="section section--blue">
+      <div class="sec-label">
+        <span class="sec-num">02</span>
+        <span class="sec-heading">SERVICE</span>
+      </div>
+      <div class="sec-body"><p>text</p></div>
+    </section>
+
+    <section class="section section--red">
+      <div class="sec-label">
+        <span class="sec-num">03</span>
+        <span class="sec-heading">STRENGTH</span>
+      </div>
+      <div class="sec-body"><p>text</p></div>
+    </section>
+
+    <section class="section section--blue">
+      <div class="sec-label">
+        <span class="sec-num">04</span>
+        <span class="sec-heading">FLOW</span>
+      </div>
+      <div class="sec-body"><p>text</p></div>
+    </section>
+
+    <!-- ======================
+         CONTACT セクション
+    ======================= -->
+    <section class="section section--red" id="contact">
+      <div class="sec-label">
+        <span class="sec-num">05</span>
+        <span class="sec-heading">CONTACT</span>
+      </div>
+
+      <div class="sec-body">
+
+        <div class="contact-steps">
+          <div class="step step-1 is-active" data-step="1">
+            <div class="step-header">
+              <span class="circle">01</span>
+              <div class="text">
+                <span class="step-title">INPUT</span>
+                <span class="step-caption">お問い合わせ内容のご入力</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step step-2" data-step="2">
+            <div class="step-header">
+              <span class="circle">02</span>
+              <div class="text">
+                <span class="step-title">CONFIRM</span>
+                <span class="step-caption">入力内容のご確認</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step step-3" data-step="3">
+            <div class="step-header">
+              <span class="circle">03</span>
+              <div class="text">
+                <span class="step-title">DONE</span>
+                <span class="step-caption">送信完了</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-box" id="contactBox">
+          <form id="contactForm" action="https://formspree.io/f/your-id-here" method="POST">
+
+            <!-- STEP 1: 入力 -->
+            <div class="contact-panel contact-panel--step1 is-active" id="contactStep1">
+              <h3>01 &nbsp; INPUT</h3>
+              <p class="desc">
+                制作やご相談の内容について、わかる範囲で構いませんのでご入力ください。<br>
+                担当より改めてメールにてご連絡いたします。
+              </p>
+
+              <div class="form-grid">
+                <div class="form-field">
+                  <label class="form-label">姓 <span class="required">*</span></label>
+                  <input type="text" name="last_name" class="input-base" required>
+                </div>
+                <div class="form-field">
+                  <label class="form-label">名 <span class="required">*</span></label>
+                  <input type="text" name="first_name" class="input-base" required>
+                </div>
+                <div class="form-field">
+                  <label class="form-label">メールアドレス <span class="required">*</span></label>
+                  <input type="email" name="email" class="input-base" required>
+                </div>
+                <div class="form-field">
+                  <label class="form-label">電話番号（任意）</label>
+                  <input type="tel" name="phone" class="input-base" placeholder="例）09012345678">
+                </div>
+              </div>
+
+              <div class="form-row-full">
+                <div class="form-field">
+                  <label class="form-label">お問い合わせ種別 <span class="required">*</span></label>
+                  <select name="type" class="select-base" required>
+                    <option value="">選択してください</option>
+                    <option value="web">Webサイト制作について</option>
+                    <option value="design">ブランディング / デザイン相談</option>
+                    <option value="sns">SNS運用・マーケティングについて</option>
+                    <option value="other">その他のご相談</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row-full">
+                <div class="form-field">
+                  <label class="form-label">お問い合わせ内容 <span class="required">*</span></label>
+                  <textarea name="message" class="textarea-base" required></textarea>
+                  <div class="small-hint">
+                    例）こんなサイトを作りたい、予算感、納期イメージなど
+                  </div>
+                </div>
+              </div>
+
+              <div class="contact-actions">
+                <button type="button" class="btn btn-primary" id="toStep2">
+                  入力内容を確認する <span class="arrow">→</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 2: 確認 -->
+            <div class="contact-panel contact-panel--step2" id="contactStep2">
+              <h3>02 &nbsp; CONFIRM</h3>
+              <p class="desc">
+                入力内容をご確認ください。修正が必要な場合は「戻る」から編集できます。
+              </p>
+
+              <div class="confirm-list">
+                <div>
+                  <div class="confirm-item-title">お名前</div>
+                  <div class="confirm-item-value" id="confirmName"></div>
+                </div>
+                <div>
+                  <div class="confirm-item-title">メールアドレス</div>
+                  <div class="confirm-item-value" id="confirmEmail"></div>
+                </div>
+                <div>
+                  <div class="confirm-item-title">電話番号</div>
+                  <div class="confirm-item-value" id="confirmPhone"></div>
+                </div>
+                <div>
+                  <div class="confirm-item-title">お問い合わせ種別</div>
+                  <div class="confirm-item-value" id="confirmType"></div>
+                </div>
+                <div>
+                  <div class="confirm-item-title">お問い合わせ内容</div>
+                  <div class="confirm-item-value" id="confirmMessage"></div>
+                </div>
+              </div>
+
+              <div class="contact-actions">
+                <button type="button" class="btn btn-outline" id="backToStep1">
+                  ← 戻る
+                </button>
+                <button type="submit" class="btn btn-primary" id="submitBtn">
+                  この内容で送信する <span class="arrow">→</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 3: 完了 -->
+            <div class="contact-panel contact-panel--step3" id="contactStep3">
+              <div class="thanks-icon">✓</div>
+              <div class="thanks-title">THANK YOU</div>
+              <p class="thanks-text">
+                お問い合わせありがとうございます。<br>
+                内容を確認のうえ、通常 2〜3 営業日以内にご連絡いたします。<br>
+                しばらくお待ちください。
+              </p>
+
+              <div class="contact-actions">
+                <button type="button" class="btn btn-ghost" id="backToTop">
+                  トップに戻る
+                </button>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 📱 CSSだけで描いた iPhone フレーム -->
+  <div id="phoneFrame" class="phone-frame hidden">
+
+    <button class="phone-close" id="phoneClose">✕</button>
+
+    <div class="phone-shell">
+      <div class="phone-bezel">
+        <div class="phone-screen">
+
+          <div class="phone-notch"></div>
+
+          <div class="phone-screen-inner">
+            <iframe src="mobile.html" class="phone-iframe"></iframe>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ナビ透明変化
+    window.addEventListener("scroll", () => {
+      const nav = document.querySelector(".nav");
+      window.scrollY > 40
+        ? nav.classList.add("scrolled")
+        : nav.classList.remove("scrolled");
+    });
+
+    // セクションフェードイン
+    const sections = document.querySelectorAll(".section");
+    const observer = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){
+          e.target.classList.add("visible");
+        }
+      });
+    }, {threshold: .2});
+    sections.forEach(s => observer.observe(s));
+
+    const contactBox = document.getElementById("contactBox");
+    if (contactBox) observer.observe(contactBox);
+
+    // ハンバーガー
+    const hamburger = document.getElementById("hamburger");
+    const mobileMenu = document.getElementById("mobileMenu");
+
+    if (hamburger) {
+      hamburger.addEventListener("click", () => {
+        hamburger.classList.toggle("active");
+        mobileMenu.classList.toggle("show");
+      });
+    }
+
+    // PC / Mobile 切替 + スマホモック
+    const pcBtn      = document.getElementById("modePc");
+    const mobileBtn  = document.getElementById("modeMobile");
+    const phoneFrame = document.getElementById("phoneFrame");
+    const phoneClose = document.getElementById("phoneClose");
+
+    pcBtn.addEventListener("click", () => {
+      document.body.classList.remove("phone-mode");
+      phoneFrame.classList.add("hidden");
+      pcBtn.classList.add("active");
+      mobileBtn.classList.remove("active");
+    });
+
+    mobileBtn.addEventListener("click", () => {
+      document.body.classList.add("phone-mode");
+      phoneFrame.classList.remove("hidden");
+      mobileBtn.classList.add("active");
+      pcBtn.classList.remove("active");
+    });
+
+    phoneClose.addEventListener("click", () => {
+      document.body.classList.remove("phone-mode");
+      phoneFrame.classList.add("hidden");
+      mobileBtn.classList.remove("active");
+      pcBtn.classList.add("active");
+    });
+
+    // ===== 3ステップ フォームロジック =====
+    const form = document.getElementById("contactForm");
+    const stepPanels = {
+      1: document.getElementById("contactStep1"),
+      2: document.getElementById("contactStep2"),
+      3: document.getElementById("contactStep3"),
+    };
+    const steps = document.querySelectorAll(".contact-steps .step");
+
+    function setStep(stepNumber) {
+      Object.entries(stepPanels).forEach(([num, panel]) => {
+        if (parseInt(num) === stepNumber) {
+          panel.classList.add("is-active");
+        } else {
+          panel.classList.remove("is-active");
+        }
+      });
+
+      steps.forEach(step => {
+        const num = parseInt(step.dataset.step, 10);
+        step.classList.remove("is-active", "is-complete");
+        if (num < stepNumber) {
+          step.classList.add("is-complete");
+        } else if (num === stepNumber) {
+          step.classList.add("is-active");
+        }
+      });
+    }
+
+    const toStep2Btn = document.getElementById("toStep2");
+    if (toStep2Btn) {
+      toStep2Btn.addEventListener("click", () => {
+        const requiredFields = form.querySelectorAll("[required]");
+        let isValid = true;
+
+        requiredFields.forEach(field => {
+          if (!field.value.trim()) {
+            isValid = false;
+          }
+        });
+
+        const emailInput = form.querySelector("input[name='email']");
+        const emailVal = emailInput.value.trim();
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailPattern.test(emailVal)) {
+          isValid = false;
+          alert("メールアドレスの形式が正しくありません。");
+          return;
+        }
+
+        if (!isValid) {
+          alert("必須項目が未入力です。");
+          return;
+        }
+
+        const lastName  = form.last_name.value.trim();
+        const firstName = form.first_name.value.trim();
+        const email     = form.email.value.trim();
+        const phone     = form.phone.value.trim();
+        const type      = form.type.value;
+        const message   = form.message.value.trim();
+
+        const typeLabelMap = {
+          "web": "Webサイト制作について",
+          "design": "ブランディング / デザイン相談",
+          "sns": "SNS運用・マーケティングについて",
+          "other": "その他のご相談"
+        };
+
+        document.getElementById("confirmName").textContent =
+          (lastName || "") + " " + (firstName || "");
+
+        document.getElementById("confirmEmail").textContent = email || "（未入力）";
+        document.getElementById("confirmPhone").textContent = phone || "（未入力）";
+        document.getElementById("confirmType").textContent =
+          typeLabelMap[type] || "（未選択）";
+        document.getElementById("confirmMessage").textContent = message || "（未入力）";
+
+        setStep(2);
+      });
+    }
+
+    const backToStep1Btn = document.getElementById("backToStep1");
+    if (backToStep1Btn) {
+      backToStep1Btn.addEventListener("click", () => {
+        setStep(1);
+      });
+    }
+
+    const backToTopBtn = document.getElementById("backToTop");
+    if (backToTopBtn) {
+      backToTopBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    if (form) {
+      form.addEventListener("submit", function(e){
+        e.preventDefault();
+
+        const submitBtn = document.getElementById("submitBtn");
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "送信中...";
+        }
+
+        const formData = new FormData(form);
+
+        fetch(form.action, {
+          method: "POST",
+          body: formData,
+          headers: {
+            "Accept": "application/json"
+          }
+        }).then(response => {
+          setStep(3);
+          form.reset();
+        }).catch(error => {
+          alert("送信に失敗しました。時間をおいて再度お試しください。");
+        }).finally(() => {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "この内容で送信する →";
+          }
+        });
+      });
+    }
+  </script>
+
+</body>
+</html>
